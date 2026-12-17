@@ -40,7 +40,7 @@
     "studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/client-s3": "^3.1193.0",
     "@heroicons/react": "^2.2.0",
     "@neondatabase/serverless": "^1.2.2",
     "@tanstack/react-form": "^1.33.6",
@@ -66,10 +66,10 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "daisyui": "^5.8.3",
     "drizzle-kit": "^0.31.11",
-    "fast-check": "^4.11.0",
+    "fast-check": "^4.11.1",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "trustedDependencies": [
     "esbuild"
