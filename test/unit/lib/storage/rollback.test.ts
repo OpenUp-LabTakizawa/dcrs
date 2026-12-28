@@ -31,7 +31,8 @@ mock.module("@/app/lib/schema", () => ({
   handicap: {},
 }))
 
-import { POST } from "@/app/api/users/route"
+// Import the route only after registering its dependency mocks.
+const { POST } = await import("@/app/api/users/route")
 
 describe("Feature: vercel-blob-storage, Property 4: Rollback on DB insert failure", () => {
   beforeEach(() => {

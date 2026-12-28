@@ -16,7 +16,8 @@ mock.module("@/app/lib/storage", () => ({
   },
 }))
 
-import { GET } from "@/app/api/image/[key]/route"
+// Import the route only after registering its dependency mocks.
+const { GET } = await import("@/app/api/image/[key]/route")
 
 function buildRequest(
   key: string,

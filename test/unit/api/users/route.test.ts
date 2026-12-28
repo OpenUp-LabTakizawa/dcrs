@@ -39,7 +39,8 @@ mock.module("@/app/lib/schema", () => ({
   handicap: {},
 }))
 
-import { GET, POST } from "@/app/api/users/route"
+// Import the route only after registering its dependency mocks.
+const { GET, POST } = await import("@/app/api/users/route")
 
 describe("Users Route Handler", () => {
   describe("GET", () => {
