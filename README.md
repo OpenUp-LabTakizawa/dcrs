@@ -183,7 +183,6 @@ these come from the project's environment variables:
 | `S3_REGION` | S3 region (`AWS_REGION` is also accepted; required when using the S3 backend) | ❌ |
 | `S3_BUCKET` | S3 bucket name (uses the default value if omitted) | ❌ |
 | `S3_ENDPOINT` | S3-compatible endpoint URL (e.g. `http://localhost:9000` for RustFS). When set, path-style access is enabled | ❌ |
-| `API_URL` | Base URL for the API (default: `http://localhost:3000`) | ❌ |
 
 A local checkout needs none of them: the
 [local development environment](#-local-development-environment) carries its own
