@@ -16,6 +16,11 @@ import {
 } from "react"
 import { AlertContext } from "@/app/components/layout/alertBox"
 import type { Alert } from "@/app/lib/types/alert"
+import {
+  acceptedImages,
+  maxUploadSize,
+  validateFile,
+} from "@/app/register/image-validation"
 import type { RegisterFormApi } from "@/app/register/page"
 
 export function ImageUploader({
@@ -25,13 +30,6 @@ export function ImageUploader({
   form: RegisterFormApi
   onPreviewChange: (url: string) => void
 }>): JSX.Element {
-  const maxUploadSize: number = 5 * 1024 * 1024
-  const acceptedImages: { name: string; mimeType: string }[] = [
-    { name: "AVIF", mimeType: "image/avif" },
-    { name: "JPG", mimeType: "image/jpeg" },
-    { name: "PNG", mimeType: "image/png" },
-    { name: "WEBP", mimeType: "image/webp" },
-  ] as const
   const setAlert: Dispatch<SetStateAction<Alert>> = useContext(AlertContext)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [image, setImage] = useState<FileList | undefined>()
@@ -45,16 +43,6 @@ export function ImageUploader({
       }
     }
   }, [previewUrl])
-
-  function validateFile(file: Readonly<File>): string {
-    if (file.size > maxUploadSize) {
-      return `ファイルサイズは最大${maxUploadSize / 1024 / 1024}MBです`
-    }
-    if (!acceptedImages.some((image) => image.mimeType === file.type)) {
-      return "不正なファイル形式です"
-    }
-    return ""
-  }
 
   function handleFiles(files: FileList): void {
     const result = validateFile(files[0])
@@ -118,7 +106,7 @@ export function ImageUploader({
             <input
               type="file"
               className="sr-only"
-              accept="image/*"
+              accept={acceptedImages.map((image) => image.mimeType).join(",")}
               name="image"
               onChange={onInputChange}
               ref={inputRef}

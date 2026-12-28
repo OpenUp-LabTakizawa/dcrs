@@ -13,7 +13,8 @@ import { DownloadBtn } from "@/app/components/button/downloadBtn"
 
 export function Modal({
   children,
-}: Readonly<{ children: ReactNode }>): JSX.Element {
+  path,
+}: Readonly<{ children: ReactNode; path: string }>): JSX.Element {
   const router = useRouter()
   const dialogRef: RefObject<HTMLDialogElement | null> =
     useRef<HTMLDialogElement | null>(null)
@@ -37,7 +38,7 @@ export function Modal({
         <div className="gap-4 grid text-center">{children}</div>
         <div className="modal-action">
           <div className="flex gap-4 justify-end">
-            <DownloadBtn />
+            <DownloadBtn path={path} />
             <button type="button" onClick={router.back} className="btn">
               <XMarkIcon className="size-6" />
               閉じる

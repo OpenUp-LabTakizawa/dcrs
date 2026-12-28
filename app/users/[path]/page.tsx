@@ -23,7 +23,7 @@ export default async function ImagePage({
       <Suspense fallback={<Skelton />}>
         <ImagePreview path={syncPath} />
       </Suspense>
-      <DownloadBtn />
+      <DownloadBtn path={syncPath} />
       <Link href="/users" className="btn max-w-fit mx-auto">
         <ArrowUturnLeftIcon className="rotate-z size-6" />
         表に戻る

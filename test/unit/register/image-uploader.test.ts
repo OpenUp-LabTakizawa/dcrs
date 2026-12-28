@@ -6,6 +6,7 @@
  */
 import { describe, expect, test } from "bun:test"
 import * as fc from "fast-check"
+import { validateFile } from "@/app/register/image-validation"
 
 /** Constants extracted from imageUploader.tsx */
 const maxUploadSize: number = 5 * 1024 * 1024
@@ -15,20 +16,6 @@ const acceptedMimeTypes: readonly string[] = [
   "image/png",
   "image/webp",
 ] as const
-
-/**
- * Pure validation function extracted from imageUploader.tsx.
- * Returns an error message string if invalid, or empty string if valid.
- */
-function validateFile(file: Readonly<File>): string {
-  if (file.size > maxUploadSize) {
-    return `ファイルサイズは最大${maxUploadSize / 1024 / 1024}MBです`
-  }
-  if (!acceptedMimeTypes.includes(file.type)) {
-    return "不正なファイル形式です"
-  }
-  return ""
-}
 
 /** Helper to create a File with a given size and MIME type */
 function createFile(size: number, mimeType: string): File {

@@ -5,10 +5,11 @@ import { ImagePreview } from "@/app/components/layout/imagePreview"
 export default async function ImageModal({
   params,
 }: Readonly<{ params: Promise<{ path: string }> }>): Promise<JSX.Element> {
+  const path = (await params).path
   return (
-    <Modal>
+    <Modal path={path}>
       <Suspense fallback={<Skelton />}>
-        <ImagePreview path={(await params).path} />
+        <ImagePreview path={path} />
       </Suspense>
     </Modal>
   )
