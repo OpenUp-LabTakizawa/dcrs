@@ -7,7 +7,7 @@
  * Validates: Requirements 7.3, 8.1, 8.2
  */
 import { describe, expect, mock, test } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 // --- Mutable state container (avoids const reassignment with mock.module) ---
 const state = {

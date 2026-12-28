@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 const mockUpload = mock(async () => ({ url: "https://example.com/img.png" }))
 const mockDelete = mock(async () => {})

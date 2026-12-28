@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 class MockS3Backend {
   _type = "S3Backend" as const
