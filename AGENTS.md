@@ -138,7 +138,8 @@ exporting a variable does not override them, and there is no `.env` to read.
 
 Automated via GitHub Actions:
 
-- `test.yml`: Unit + E2E tests (with PostgreSQL service container)
+- `test.yml`: Unit tests
+- `playwright.yml`: E2E tests (with PostgreSQL and RustFS from Compose)
 - `docker.yml`: Docker image build & push
 - `codeql.yml`: Security scanning
 - `conventional-commits.yml`: Pull request title & commit message validation
