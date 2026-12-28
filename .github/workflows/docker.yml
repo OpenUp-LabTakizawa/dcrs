@@ -13,8 +13,8 @@ on:
   workflow_dispatch:
     inputs:
       no-cache:
-        description: "Build docker images with no cache"
-        default: false
+        description: "Build docker images without GitHub Actions cache"
+        default: true
         required: false
         type: boolean
       push:
@@ -38,7 +38,9 @@ jobs:
       output: image
       push: ${{ github.event_name == 'push' || inputs.push == true }}
       platforms: linux/amd64,linux/arm64
-      cache: ${{ inputs.no-cache != true }}
+      # Persistent GHA cache entries can outlive their backing blobs.
+      # Ordinary CI builds are uncached; manual dispatch can opt in.
+      cache: ${{ github.event_name == 'workflow_dispatch' && inputs.no-cache == false }}
       cache-mode: max
       sbom: ${{ github.event_name == 'push' || inputs.push == true }}
       set-meta-labels: true
