@@ -2,6 +2,8 @@ export interface UploadParams {
   key: string
   body: Buffer
   contentType: string
+  // Reject an existing key when creating a registration image.
+  createOnly?: boolean
 }
 
 export interface GetResult {

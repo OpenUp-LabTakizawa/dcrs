@@ -104,3 +104,42 @@ test.describe("Users list page", () => {
     await expect(tfoot.getByText("ID")).toBeVisible()
   })
 })
+
+test("authenticated data reads respect private cache policy", async ({
+  request,
+}) => {
+  const users = await request.get("/api/users")
+  expect(users.status()).toBe(200)
+  expect(users.headers()["cache-control"]).toBe("no-store")
+  const image = await request.get(`/api/image/${user1.image}`)
+  expect(image.status()).toBe(200)
+  expect(image.headers()["cache-control"]).toBe("no-store")
+})
+
+test("a duplicate submission cannot replace its existing test image", async ({
+  request,
+}) => {
+  const before = await request.get(`/api/image/${user1.image}`)
+  expect(before.status()).toBe(200)
+  const original = await before.body()
+
+  const duplicate = await request.post("/api/users", {
+    multipart: {
+      name: user1.name,
+      company: user1.company,
+      employeeId: user1.employeeId,
+      telephone: user1.telephone,
+      email: user1.email,
+      image: {
+        name: "duplicate.png",
+        mimeType: "image/png",
+        buffer: Buffer.from("synthetic replacement"),
+      },
+    },
+  })
+  expect(duplicate.ok()).toBe(false)
+
+  const after = await request.get(`/api/image/${user1.image}`)
+  expect(after.status()).toBe(200)
+  expect(await after.body()).toEqual(original)
+})

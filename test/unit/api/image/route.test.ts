@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test"
 
+const mockSession = mock(
+  async () => ({ user: { id: "test" } }) as object | null,
+)
+mock.module("@/app/lib/auth", () => ({
+  auth: { api: { getSession: mockSession } },
+}))
 const mockGet = mock()
 
 mock.module("@/app/lib/storage", () => ({
@@ -10,7 +16,8 @@ mock.module("@/app/lib/storage", () => ({
   },
 }))
 
-import { GET } from "@/app/api/image/[key]/route"
+// Import the route only after registering its dependency mocks.
+const { GET } = await import("@/app/api/image/[key]/route")
 
 function buildRequest(
   key: string,
@@ -23,6 +30,14 @@ function buildRequest(
 describe("Image Route Handler", () => {
   beforeEach(() => {
     mockGet.mockClear()
+  })
+
+  it("rejects unauthenticated reads before touching storage", async () => {
+    mockSession.mockResolvedValueOnce(null)
+    const [request, context] = buildRequest("EMP001.png")
+    const response = await GET(request, context)
+    expect(response.status).toBe(401)
+    expect(mockGet).not.toHaveBeenCalled()
   })
 
   it("should call storageClient.get() and return 200 with body and Content-Type header", async () => {
@@ -42,6 +57,7 @@ describe("Image Route Handler", () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/png")
+    expect(response.headers.get("Cache-Control")).toBe("no-store")
     expect(mockGet).toHaveBeenCalledTimes(1)
     expect(mockGet).toHaveBeenCalledWith("EMP001.png")
 

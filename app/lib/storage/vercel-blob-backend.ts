@@ -6,6 +6,7 @@ export class VercelBlobBackend implements StorageClient {
     const blob = await put(params.key, params.body, {
       access: "private",
       contentType: params.contentType,
+      // Vercel Blob rejects overwrites by default.
       addRandomSuffix: false,
     })
     return { url: blob.url }

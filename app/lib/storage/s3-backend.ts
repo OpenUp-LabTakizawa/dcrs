@@ -55,6 +55,7 @@ export class S3Backend implements StorageClient {
         Key: params.key,
         Body: params.body,
         ContentType: params.contentType,
+        ...(params.createOnly && { IfNoneMatch: "*" }),
       }),
     )
     return { url: params.key }

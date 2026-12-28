@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test"
 import * as fc from "fast-check"
 
+mock.module("@/app/lib/auth", () => ({
+  auth: { api: { getSession: async () => null } },
+}))
+
 const mockUpload = mock(async () => ({ url: "https://example.com/img.png" }))
 const mockDelete = mock(async () => {})
 
@@ -27,7 +31,8 @@ mock.module("@/app/lib/schema", () => ({
   handicap: {},
 }))
 
-import { POST } from "@/app/api/users/route"
+// Import the route only after registering its dependency mocks.
+const { POST } = await import("@/app/api/users/route")
 
 describe("Feature: vercel-blob-storage, Property 4: Rollback on DB insert failure", () => {
   beforeEach(() => {
@@ -44,14 +49,14 @@ describe("Feature: vercel-blob-storage, Property 4: Rollback on DB insert failur
    * For any storage backend, when a DB insert fails after a successful
    * image upload, storageClient.delete should be called to roll back.
    */
-  it("should call storageClient.delete when DB insert fails after successful upload", () => {
-    fc.assert(
+  it("should call storageClient.delete when DB insert fails after successful upload", async () => {
+    await fc.assert(
       fc.asyncProperty(
-        fc.string({ minLength: 1 }),
-        fc.string({ minLength: 1 }),
-        fc.string({ minLength: 1 }),
-        fc.string({ minLength: 1 }),
-        fc.string({ minLength: 1 }),
+        fc.string({ minLength: 1 }).filter((value) => value.trim().length > 0),
+        fc.string({ minLength: 1 }).filter((value) => value.trim().length > 0),
+        fc.string({ minLength: 1 }).filter((value) => value.trim().length > 0),
+        fc.string({ minLength: 1 }).filter((value) => value.trim().length > 0),
+        fc.string({ minLength: 1 }).filter((value) => value.trim().length > 0),
         async (name, company, employeeId, telephone, email) => {
           mockDelete.mockClear()
           mockUpload.mockResolvedValueOnce({
