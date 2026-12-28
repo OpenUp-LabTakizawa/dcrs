@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import type { User } from "@/app/lib/schema"
 import type { UploadParams } from "@/app/lib/storage"
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 const entityKind = Symbol.for("drizzle:entityKind")
 

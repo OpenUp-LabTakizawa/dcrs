@@ -5,7 +5,7 @@
  * Validates: Requirements 5.5
  */
 import { describe, expect, test } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 /** Constants extracted from imageUploader.tsx */
 const maxUploadSize: number = 5 * 1024 * 1024

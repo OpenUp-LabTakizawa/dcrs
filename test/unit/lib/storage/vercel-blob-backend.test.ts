@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, mock } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 // In-memory blob store to simulate Vercel Blob
 const blobStore = new Map<

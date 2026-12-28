@@ -7,7 +7,7 @@
  * Validates: Requirements 2.4, 3.5, 6.1, 6.2, 6.3
  */
 import { describe, expect, test } from "bun:test"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import type { ProfileForm } from "@/app/lib/types/form"
 
 /**

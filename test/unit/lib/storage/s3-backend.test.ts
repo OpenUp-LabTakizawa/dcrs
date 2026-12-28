@@ -5,7 +5,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { TEST_BUCKET } from "@/app/lib/constant"
 import { client, getClient, S3Backend } from "@/app/lib/storage/s3-backend"
 
