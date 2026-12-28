@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test"
 
+const mockSession = mock(
+  async () => ({ user: { id: "test" } }) as object | null,
+)
+mock.module("@/app/lib/auth", () => ({
+  auth: { api: { getSession: mockSession } },
+}))
 const mockGet = mock()
 
 mock.module("@/app/lib/storage", () => ({
@@ -25,6 +31,14 @@ describe("Image Route Handler", () => {
     mockGet.mockClear()
   })
 
+  it("rejects unauthenticated reads before touching storage", async () => {
+    mockSession.mockResolvedValueOnce(null)
+    const [request, context] = buildRequest("EMP001.png")
+    const response = await GET(request, context)
+    expect(response.status).toBe(401)
+    expect(mockGet).not.toHaveBeenCalled()
+  })
+
   it("should call storageClient.get() and return 200 with body and Content-Type header", async () => {
     const fakeBody = new ReadableStream({
       start(controller) {
@@ -42,6 +56,7 @@ describe("Image Route Handler", () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/png")
+    expect(response.headers.get("Cache-Control")).toBe("no-store")
     expect(mockGet).toHaveBeenCalledTimes(1)
     expect(mockGet).toHaveBeenCalledWith("EMP001.png")
 

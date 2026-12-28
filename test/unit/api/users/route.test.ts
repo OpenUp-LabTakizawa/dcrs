@@ -3,13 +3,21 @@ import * as fc from "fast-check"
 import type { User } from "@/app/lib/schema"
 import type { UploadParams } from "@/app/lib/storage"
 
+const mockSession = mock(
+  async (_opts: { headers: Headers }) =>
+    ({ user: { id: "test" } }) as object | null,
+)
+mock.module("@/app/lib/auth", () => ({
+  auth: { api: { getSession: mockSession } },
+}))
+
 const mockFrom = mock()
 const mockSelect = mock(() => ({ from: mockFrom }))
 
 const mockUpload = mock(async (_params: UploadParams) => ({
   url: "https://example.com/img.png",
 }))
-const mockDelete = mock(async () => {})
+const mockDelete = mock(async (_key: string) => {})
 const mockGet = mock()
 
 mock.module("@/app/lib/db", () => ({
@@ -38,16 +46,25 @@ describe("Users Route Handler", () => {
     beforeEach(() => {
       mockSelect.mockClear()
       mockFrom.mockClear()
+      mockSession.mockClear()
+    })
+
+    it("rejects unauthenticated reads before querying the database", async () => {
+      mockSession.mockResolvedValueOnce(null)
+      const response = await GET(new Request("http://localhost/api/users"))
+      expect(response.status).toBe(401)
+      expect(mockSelect).not.toHaveBeenCalled()
     })
 
     it("should return { getUsers: [] } when DB is empty", async () => {
       mockFrom.mockResolvedValueOnce([])
 
-      const response = await GET()
+      const response = await GET(new Request("http://localhost/api/users"))
 
       expect(response.status).toBe(200)
       const json = await response.json()
       expect(json).toEqual({ getUsers: [] })
+      expect(response.headers.get("Cache-Control")).toBe("no-store")
       expect(mockSelect).toHaveBeenCalledTimes(1)
       expect(mockFrom).toHaveBeenCalledTimes(1)
     })
@@ -77,7 +94,7 @@ describe("Users Route Handler", () => {
       ]
       mockFrom.mockResolvedValueOnce(users)
 
-      const response = await GET()
+      const response = await GET(new Request("http://localhost/api/users"))
 
       expect(response.status).toBe(200)
       const json = await response.json()
@@ -92,6 +109,7 @@ describe("Users Route Handler", () => {
   describe("POST", () => {
     beforeEach(() => {
       mockUpload.mockClear()
+      mockDelete.mockClear()
     })
 
     it("should return 400 when image field is missing", async () => {
@@ -138,6 +156,40 @@ describe("Users Route Handler", () => {
       expect(response.status).toBe(400)
       const json = await response.json()
       expect(json.error).toBeDefined()
+    })
+
+    it("rejects a malformed request", async () => {
+      const response = await POST(
+        new Request("http://localhost/api/users", {
+          method: "POST",
+          body: "not a form",
+        }),
+      )
+      expect(response.status).toBe(400)
+      expect(mockUpload).not.toHaveBeenCalled()
+    })
+
+    it("rejects invalid or missing registration data before uploading", async () => {
+      for (const image of [
+        new File(["x"], "test.svg", { type: "image/svg+xml" }),
+        new File([new Uint8Array(5 * 1024 * 1024 + 1)], "test.png", {
+          type: "image/png",
+        }),
+        new File([], "empty.png", { type: "image/png" }),
+        new File(["x"], "test.png", { type: "image/png" }),
+      ]) {
+        const formData = new FormData()
+        formData.append("name", "Test")
+        formData.append("image", image)
+        const response = await POST(
+          new Request("http://localhost/api/users", {
+            method: "POST",
+            body: formData,
+          }),
+        )
+        expect(response.status).toBe(400)
+        expect(mockUpload).not.toHaveBeenCalled()
+      }
     })
 
     describe("success flow", () => {
@@ -210,6 +262,30 @@ describe("Users Route Handler", () => {
         expect(json.insertUser[0].employeeId).toBe("EMP001")
         expect(mockUpload).toHaveBeenCalledTimes(1)
         expect(mockInsert).toHaveBeenCalledTimes(1)
+      })
+
+      it("does not delete or insert when a create-only upload fails", async () => {
+        mockUpload.mockRejectedValueOnce(new Error("already exists"))
+        const formData = buildFormData({
+          name: "Test",
+          company: "Test",
+          employeeId: "EMP001",
+          telephone: "123",
+          email: "test@example.com",
+          image: new File(["data"], "photo.png", { type: "image/png" }),
+        })
+        const response = await POST(
+          new Request("http://localhost/api/users", {
+            method: "POST",
+            body: formData,
+          }),
+        )
+        expect(response.status).toBe(500)
+        expect(mockUpload).toHaveBeenCalledWith(
+          expect.objectContaining({ createOnly: true }),
+        )
+        expect(mockInsert).not.toHaveBeenCalled()
+        expect(mockDelete).not.toHaveBeenCalled()
       })
 
       it("should generate key as 'EMP001.png' for employeeId 'EMP001' and filename 'photo.png'", async () => {
@@ -312,7 +388,7 @@ describe("Users Route Handler", () => {
        * For any valid employeeId and filename with extension,
        * the key passed to storageClient.upload must be `${employeeId}.${lastExtension}`.
        */
-      it("should generate key as employeeId.lastExtension for any employeeId and filename", () => {
+      it("should generate key as employeeId.lastExtension for any employeeId and filename", async () => {
         const extensionArb = fc.stringMatching(/^[a-zA-Z0-9]{1,8}$/)
 
         const filenameArb = fc
@@ -321,7 +397,7 @@ describe("Users Route Handler", () => {
 
         const employeeIdArb = fc.stringMatching(/^[a-zA-Z0-9_-]{1,20}$/)
 
-        fc.assert(
+        await fc.assert(
           fc.asyncProperty(
             employeeIdArb,
             filenameArb,

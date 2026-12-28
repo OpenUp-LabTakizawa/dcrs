@@ -56,6 +56,19 @@ describe("S3Backend", () => {
     })
   })
 
+  it("sends an atomic create-only precondition for a registration upload", async () => {
+    await backend.upload({
+      key: "test.png",
+      body: Buffer.from("data"),
+      contentType: "image/png",
+      createOnly: true,
+    })
+    const command = mockSend.mock.calls.at(0)?.[0] as InstanceType<
+      typeof PutObjectCommand
+    >
+    expect(command.input.IfNoneMatch).toBe("*")
+  })
+
   describe("get()", () => {
     it("should send GetObjectCommand with correct params and return body + contentType", async () => {
       const fakeBody = new ReadableStream()

@@ -184,3 +184,10 @@ test.describe("Authentication flow", () => {
     await expect(dataLink).toBeHidden()
   })
 })
+
+test("requires a session for direct registration data reads", async ({
+  request,
+}) => {
+  expect((await request.get("/api/users")).status()).toBe(401)
+  expect((await request.get("/api/image/synthetic.png")).status()).toBe(401)
+})
