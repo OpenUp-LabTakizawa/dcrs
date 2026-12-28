@@ -1,4 +1,5 @@
 import { auth } from "@/app/lib/auth"
+import { AGREEMENT } from "@/app/lib/constant"
 import { db } from "@/app/lib/db"
 import { handicap, type NewUser, type User } from "@/app/lib/schema"
 import { storageClient } from "@/app/lib/storage"
@@ -22,6 +23,10 @@ export async function POST(request: Readonly<Request>): Promise<Response> {
     body = await request.formData()
   } catch {
     return Response.json({ error: "Invalid form data" }, { status: 400 })
+  }
+  const agreements = body.getAll("agreement")
+  if (agreements.length !== 1 || agreements[0] !== AGREEMENT.placeholder) {
+    return Response.json({ error: "Consent is required" }, { status: 400 })
   }
   const image = body.get("image")
   if (!(image instanceof File) || !image.name) {

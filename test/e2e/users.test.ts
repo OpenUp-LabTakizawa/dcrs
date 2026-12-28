@@ -130,6 +130,7 @@ test("a duplicate submission cannot replace its existing test image", async ({
       employeeId: user1.employeeId,
       telephone: user1.telephone,
       email: user1.email,
+      agreement: "同意する",
       image: {
         name: "duplicate.png",
         mimeType: "image/png",

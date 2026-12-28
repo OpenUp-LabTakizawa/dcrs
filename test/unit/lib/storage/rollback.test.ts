@@ -74,6 +74,7 @@ describe("Feature: vercel-blob-storage, Property 4: Rollback on DB insert failur
           formData.append("employeeId", employeeId)
           formData.append("telephone", telephone)
           formData.append("email", email)
+          formData.append("agreement", "同意する")
           formData.append(
             "image",
             new File(["data"], "test.png", { type: "image/png" }),

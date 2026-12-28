@@ -225,9 +225,42 @@ describe("Users Route Handler", () => {
         formData.append("employeeId", fields.employeeId)
         formData.append("telephone", fields.telephone)
         formData.append("email", fields.email)
+        formData.append("agreement", "同意する")
         formData.append("image", fields.image)
         return formData
       }
+
+      it("rejects missing or invalid consent before uploading or inserting", async () => {
+        for (const agreements of [
+          [],
+          [""],
+          ["false"],
+          ["on"],
+          ["同意する", "false"],
+        ]) {
+          const formData = buildFormData({
+            name: "Test",
+            company: "Test",
+            employeeId: "EMP001",
+            telephone: "123",
+            email: "test@example.com",
+            image: new File(["data"], "photo.png", { type: "image/png" }),
+          })
+          formData.delete("agreement")
+          for (const agreement of agreements) {
+            formData.append("agreement", agreement)
+          }
+          const response = await POST(
+            new Request("http://localhost/api/users", {
+              method: "POST",
+              body: formData,
+            }),
+          )
+          expect(response.status).toBe(400)
+          expect(mockUpload).not.toHaveBeenCalled()
+          expect(mockInsert).not.toHaveBeenCalled()
+        }
+      })
 
       it("should upload, insert into DB, and return inserted user", async () => {
         const insertedUser: User = {
@@ -412,6 +445,7 @@ describe("Users Route Handler", () => {
               formData.append("employeeId", employeeId)
               formData.append("telephone", "000-0000-0000")
               formData.append("email", "test@example.com")
+              formData.append("agreement", "同意する")
               formData.append(
                 "image",
                 new File(["data"], filename, { type: "image/png" }),
